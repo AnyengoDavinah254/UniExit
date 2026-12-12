@@ -6,4 +6,5 @@ venv/
 media/
 _pycache_/
 *.pyc
+gradready_backup.sql
 "@ | Set-Content .gitignore
