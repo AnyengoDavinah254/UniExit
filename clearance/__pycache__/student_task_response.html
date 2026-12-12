@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolve Clearance Issue | GradReady</title>
+</head>
+<body>
+
+    <h1>GradReady</h1>
+    <h2>Clearance Resolution</h2>
+
+    <hr>
+
+    <h3>Student Information</h3>
+
+    <p>
+        <strong>Name:</strong>
+        {{ task.request.student.first_name }}
+        {{ task.request.student.last_name }}
+    </p>
+
+    <p>
+        <strong>Registration Number:</strong>
+        {{ task.request.student.registration_number }}
+    </p>
+
+    <p>
+        <strong>Graduation Cycle:</strong>
+        {{ task.request.cycle.cycle_name }}
+    </p>
+
+    <hr>
+
+    <h3>Clearance Information</h3>
+
+    <p>
+        <strong>Office:</strong>
+        {{ task.office.office_name }}
+    </p>
+
+    <p>
+        <strong>Current Status:</strong>
+        {{ task.task_status }}
+    </p>
+
+    <hr>
+
+    {% if task.task_status == 'Evidence Rejected' %}
+
+        <h3>Evidence Not Accepted</h3>
+
+        <p>
+            The officer has reviewed your submitted evidence but
+            was unable to accept it.
+        </p>
+
+        <h4>Reason for Rejection</h4>
+
+        {% for action in task.actions.all %}
+
+            {% if action.action_type == 'Evidence Rejected' %}
+
+                <p>{{ action.remarks|linebreaks }}</p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ action.action_date }}
+                </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <hr>
+
+        <h3>Available Resolution Options</h3>
+
+        <p>
+            The {{ task.office.office_name }} office has provided
+            the following ways to resolve your clearance issue.
+            Review the instructions for each option.
+        </p>
+
+        {% for option in resolution_options %}
+
+            <div>
+
+                <h4>
+                    {{ forloop.counter }}. {{ option.option_title }}
+                </h4>
+
+                <p>
+                    <strong>Description:</strong>
+                    {{ option.option_description|linebreaks }}
+                </p>
+
+                <p>
+                    <strong>Instructions:</strong>
+                    {{ option.student_instructions|linebreaks }}
+                </p>
+
+                <p>
+                    <strong>Resolution Method:</strong>
+                    {{ option.get_resolution_method_display }}
+                </p>
+
+                {% if option.resolution_method == 'Physical' %}
+
+                    <p>
+                        Visit the {{ task.office.office_name }} office
+                        and complete the required physical resolution.
+                    </p>
+
+                    <p>
+                        The responsible officer will verify that you
+                        have completed this requirement and approve
+                        your clearance task.
+                    </p>
+
+                {% elif option.resolution_method == 'Online' %}
+
+                    <p>
+                        Follow the online instructions provided
+                        by the responsible office.
+                    </p>
+
+                {% elif option.resolution_method == 'Payment' %}
+
+                    <p>
+                        Follow the payment instructions provided
+                        by the responsible office.
+                    </p>
+
+                    <button type="button" disabled>
+                        Payment Coming Soon
+                    </button>
+
+                    <p>
+                        Payment functionality will be available once
+                        the payment system has been integrated.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+        {% empty %}
+
+            <p>
+                No alternative resolution options have been provided yet.
+                Please contact the responsible office for further guidance.
+            </p>
+
+        {% endfor %}
+
+        <p>
+            Once you have resolved the issue, the responsible officer
+            will verify your resolution and update your clearance status.
+        </p>
+
+    {% else %}
+
+        <h3>Officer's Remarks</h3>
+
+        {% for action in task.actions.all %}
+
+            {% if action.action_type == 'Returned' %}
+
+                <p>{{ action.remarks|linebreaks }}</p>
+
+                <p>
+                    <strong>Date Returned:</strong>
+                    {{ action.action_date }}
+                </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+        <hr>
+
+        <h3>Your Response</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Submit Response
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <hr>
+
+    <p>
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </p>
+
+</body>
+</html>

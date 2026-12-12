@@ -1,0 +1,33 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <div class="login-heading">
+            <h1>Welcome Back</h1>
+            <p>Sign in to access your GradReady account.</p>
+        </div>
+
+        <form method="POST" class="login-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn-primary">
+                Sign In
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

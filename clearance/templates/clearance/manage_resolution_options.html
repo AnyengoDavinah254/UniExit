@@ -1,0 +1,249 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Resolution Options | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="resolution-page">
+
+    <!-- Page Header -->
+    <section class="resolution-page-header">
+        <div>
+            <p class="resolution-eyebrow">GRADREADY / CLEARANCE MANAGEMENT</p>
+            <h1>Manage Resolution Options</h1>
+            <p>
+                Create and manage the actions students can take to resolve
+                clearance issues identified by your office.
+            </p>
+        </div>
+
+        <div class="resolution-header-icon">
+            <span>RO</span>
+        </div>
+    </section>
+
+    <!-- Office Selection -->
+    {% if offices.count > 1 %}
+        <section class="resolution-section office-selection-section">
+
+            <div class="resolution-section-heading">
+                <div>
+                    <span class="resolution-section-number">01</span>
+                    <h2>Select Clearance Office</h2>
+                </div>
+            </div>
+
+            <p class="resolution-description">
+                Select the clearance office whose resolution options you
+                want to manage.
+            </p>
+
+            <div class="resolution-office-list">
+                {% for office in offices %}
+                    <a
+                        href="?office={{ office.office_id }}"
+                        class="resolution-office-link
+                        {% if selected_office.office_id == office.office_id %}selected-office-link{% endif %}"
+                    >
+                        <span class="resolution-office-icon">O</span>
+
+                        <span>{{ office.office_name }}</span>
+
+                        <span class="resolution-office-arrow">→</span>
+                    </a>
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
+    {% if selected_office %}
+
+        <!-- Selected Office -->
+        <section class="selected-resolution-office">
+            <div>
+                <span class="selected-office-label">CURRENTLY SELECTED OFFICE</span>
+                <h2>{{ selected_office.office_name }}</h2>
+                <p>Resolution options for this clearance office</p>
+            </div>
+
+            <span class="selected-office-icon">✓</span>
+        </section>
+
+        <!-- Existing Options -->
+        <section class="resolution-section">
+
+            <div class="resolution-section-heading">
+                <div>
+                    <span class="resolution-section-number">02</span>
+                    <h2>Existing Resolution Options</h2>
+                </div>
+
+                <span class="resolution-count">
+                    {{ options|length }} Options
+                </span>
+            </div>
+
+            <p class="resolution-description">
+                These are the available resolution routes that officers
+                can select when responding to a student's clearance issue.
+            </p>
+
+            <div class="resolution-options-list">
+
+                {% for option in options %}
+
+                    <article class="resolution-option-card">
+
+                        <div class="resolution-option-heading">
+                            <div>
+                                <span class="resolution-option-label">
+                                    RESOLUTION OPTION
+                                </span>
+
+                                <h3>{{ option.option_title }}</h3>
+                            </div>
+
+                            <span class="resolution-order">
+                                #{{ option.display_order }}
+                            </span>
+                        </div>
+
+                        <div class="resolution-option-content">
+
+                            <div class="resolution-detail">
+                                <span>Description</span>
+                                <div>
+                                    {{ option.option_description|linebreaks }}
+                                </div>
+                            </div>
+
+                            <div class="resolution-detail">
+                                <span>Student Instructions</span>
+                                <div>
+                                    {{ option.student_instructions|linebreaks }}
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="resolution-option-meta">
+
+                            <div class="resolution-meta-item">
+                                <span>Resolution Method</span>
+                                <strong>
+                                    {{ option.get_resolution_method_display }}
+                                </strong>
+                            </div>
+
+                            <div class="resolution-meta-item">
+                                <span>Officer Verification</span>
+
+                                {% if option.requires_officer_verification %}
+                                    <strong class="verification-required">
+                                        Required
+                                    </strong>
+                                {% else %}
+                                    <strong class="verification-not-required">
+                                        Not Required
+                                    </strong>
+                                {% endif %}
+                            </div>
+
+                            <div class="resolution-meta-item">
+                                <span>Display Order</span>
+                                <strong>{{ option.display_order }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="resolution-option-footer">
+                            <a
+                                href="{% url 'edit_resolution_option' option.option_id %}"
+                                class="resolution-edit-button"
+                            >
+                                <span>✎</span>
+                                Edit Resolution Option
+                            </a>
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="resolution-empty-state">
+                        <div class="resolution-empty-icon">!</div>
+                        <h3>No Resolution Options Yet</h3>
+                        <p>
+                            No resolution options have been created for
+                            this office. Use the form below to add the
+                            first option.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <!-- Add New Option -->
+        <section class="resolution-section add-resolution-section">
+
+            <div class="resolution-section-heading">
+                <div>
+                    <span class="resolution-section-number">03</span>
+                    <h2>Add New Resolution Option</h2>
+                </div>
+            </div>
+
+            <p class="resolution-description">
+                Define a new way students can resolve issues raised by
+                this clearance office.
+            </p>
+
+            <form method="POST" class="resolution-form">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="resolution-form-actions">
+                    <button type="submit" class="resolution-save-button">
+                        <span>＋</span>
+                        Save Resolution Option
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+    {% else %}
+
+        <section class="resolution-empty-state no-office-state">
+            <div class="resolution-empty-icon">!</div>
+
+            <h2>No Active Clearance Office</h2>
+
+            <p>
+                You do not currently have an assigned active clearance
+                office. Contact the system administrator if you believe
+                this is incorrect.
+            </p>
+        </section>
+
+    {% endif %}
+
+    <!-- Back Navigation -->
+    <div class="resolution-back-navigation">
+        <a href="{% url 'dashboard' %}">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

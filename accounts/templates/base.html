@@ -1,0 +1,51 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}GradReady{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/css/gradready.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-container">
+            <a href="/" class="brand">
+                <span class="brand-icon">UE</span>
+                <span>UniExit</span>
+            </a>
+
+            <span class="header-tagline">
+                Graduation Clearance System
+            </span>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; {% now "Y" %} GradReady. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

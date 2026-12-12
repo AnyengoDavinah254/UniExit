@@ -1,0 +1,264 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registrar Review | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="registrar-review-page">
+
+    <!-- PAGE HEADER -->
+    <section class="review-page-header">
+        <div>
+            <p class="review-eyebrow">GRADREADY / REGISTRAR WORKSPACE</p>
+            <h1>Registrar Review</h1>
+            <p>
+                Review the student's graduation clearance application
+                before making a Registrar decision.
+            </p>
+        </div>
+
+        <div class="review-header-icon">
+            <span>GR</span>
+        </div>
+    </section>
+
+
+    <!-- STUDENT INFORMATION -->
+    <section class="review-section">
+
+        <div class="review-section-heading">
+            <div>
+                <span class="review-section-number">01</span>
+                <h2>Student Information</h2>
+            </div>
+            <span class="review-section-label">Student Profile</span>
+        </div>
+
+        <div class="review-information-grid">
+
+            <div class="review-info-item">
+                <span>First Name</span>
+                <strong>{{ clearance_request.student.first_name }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Last Name</span>
+                <strong>{{ clearance_request.student.last_name }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Registration Number</span>
+                <strong>{{ clearance_request.student.registration_number }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Programme</span>
+                <strong>{{ clearance_request.student.programme }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Admission Year</span>
+                <strong>{{ clearance_request.student.admission_year }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- GRADUATION INFORMATION -->
+    <section class="review-section">
+
+        <div class="review-section-heading">
+            <div>
+                <span class="review-section-number">02</span>
+                <h2>Graduation Information</h2>
+            </div>
+            <span class="review-section-label">Graduation Details</span>
+        </div>
+
+        <div class="review-information-grid">
+
+            <div class="review-info-item">
+                <span>Graduation Cycle</span>
+                <strong>{{ clearance_request.cycle.cycle_name }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Graduation Date</span>
+                <strong>{{ clearance_request.cycle.graduation_date }}</strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Application Submitted</span>
+                <strong>
+                    {{ clearance_request.submitted_at|date:"d M Y, h:i A" }}
+                </strong>
+            </div>
+
+            <div class="review-info-item">
+                <span>Clearance Status</span>
+                <strong class="review-clearance-status">
+                    {{ clearance_request.request_status }}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FIVE OFFICE CLEARANCE VERIFICATION -->
+    <section class="review-section">
+
+        <div class="review-section-heading">
+            <div>
+                <span class="review-section-number">03</span>
+                <h2>Five-Office Clearance Verification</h2>
+            </div>
+            <span class="review-section-label">Office Approvals</span>
+        </div>
+
+        <p class="review-section-description">
+            Examine the clearance status of each compulsory office
+            before making your final Registrar decision.
+        </p>
+
+        <div class="office-verification-list">
+
+            {% for task in clearance_tasks %}
+
+                <article class="office-verification-card">
+
+                    <div class="office-card-heading">
+                        <div>
+                            <span class="office-card-label">CLEARANCE OFFICE</span>
+                            <h3>{{ task.office.office_name }}</h3>
+                        </div>
+
+                        <span class="office-task-status">
+                            {{ task.task_status }}
+                        </span>
+                    </div>
+
+                    <div class="office-card-details">
+
+                        <div>
+                            <span>Assigned Officer</span>
+                            <strong>
+                                {{ task.assignment.staff.first_name }}
+                                {{ task.assignment.staff.last_name }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Date Assigned</span>
+                            <strong>
+                                {{ task.assigned_at|date:"d M Y, h:i A" }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Date Completed</span>
+                            <strong>
+                                {% if task.completed_at %}
+                                    {{ task.completed_at|date:"d M Y, h:i A" }}
+                                {% else %}
+                                    Not yet completed
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="review-empty-state">
+                    <strong>No clearance tasks found</strong>
+                    <p>
+                        No clearance tasks were found for this application.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRAR'S DECISION -->
+    <section class="review-section registrar-decision-section">
+
+        <div class="review-section-heading">
+            <div>
+                <span class="review-section-number">04</span>
+                <h2>Registrar's Decision</h2>
+            </div>
+            <span class="review-section-label">Final Review</span>
+        </div>
+
+        <p class="review-section-description">
+            After reviewing the student's information and all five
+            clearance offices, enter your remarks and select your decision.
+        </p>
+
+        <form method="POST" class="registrar-decision-form">
+
+            {% csrf_token %}
+
+            <div class="review-remarks-field">
+
+                <label for="remarks">
+                    Registrar's Remarks
+                    <span>*</span>
+                </label>
+
+                <textarea
+                    name="remarks"
+                    id="remarks"
+                    rows="5"
+                    placeholder="Enter your observations or explain why the application is being returned..."
+                    required
+                ></textarea>
+
+                <small>
+                    Provide clear remarks to explain your decision to the student.
+                </small>
+
+            </div>
+
+            <div class="review-decision-actions">
+
+                <button
+                    type="submit"
+                    name="decision"
+                    value="Approved"
+                    class="review-approve-button"
+                >
+                    <span>✓</span>
+                    Approve Application
+                </button>
+
+                <button
+                    type="submit"
+                    name="decision"
+                    value="Returned for Correction"
+                    class="review-return-button"
+                >
+                    <span>↩</span>
+                    Return for Correction
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,220 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}UniExit | Graduation Clearance{% endblock %}
+
+{% block content %}
+
+<!-- Homepage Navigation -->
+<nav class="home-navigation">
+    <a href="#home">Home</a>
+    <a href="#about">About UniExit</a>
+    <a href="#process">How It Works</a>
+    <a href="#portals">Portal Access</a>
+    <a href="{% url 'login' %}" class="nav-login">Login</a>
+</nav>
+
+<!-- Hero Section -->
+<section class="home-hero" id="home">
+
+    <div class="hero-content">
+        <span class="hero-label">RONGO UNIVERSITY</span>
+
+        <h1>
+            Your Graduation Journey,
+            <span>Simplified.</span>
+        </h1>
+
+        <p>
+            UniExit makes graduation clearance easier, faster
+            and more transparent. Manage your clearance process
+            through one convenient digital platform.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{% url 'login' %}" class="hero-primary-button">
+                Get Started
+            </a>
+
+            <a href="#about" class="hero-secondary-button">
+                Discover UniExit
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-image">
+        <img
+            src="{% static 'accounts/images/gradready-hero.jpeg' %}"
+            alt="University graduates celebrating their graduation"
+        >
+    </div>
+
+</section>
+
+<!-- About Section -->
+<section class="home-about" id="about">
+
+    <div class="section-heading">
+        <span>ABOUT THE PLATFORM</span>
+        <h2>One Platform. A Smoother Graduation Process.</h2>
+        <p>
+            UniExit is a digital graduation clearance system
+            designed to simplify how eligible students complete
+            their university clearance requirements.
+        </p>
+    </div>
+
+    <div class="about-features">
+
+        <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Convenient Applications</h3>
+            <p>
+                Eligible students can apply for graduation clearance
+                during the designated application period.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Transparent Progress</h3>
+            <p>
+                Students can monitor their clearance progress and
+                see the decisions made by responsible offices.
+            </p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Centralised Management</h3>
+            <p>
+                Authorised university staff can review applications
+                and manage their assigned clearance responsibilities.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- How It Works -->
+<section class="home-process" id="process">
+
+    <div class="section-heading">
+        <span>THE CLEARANCE JOURNEY</span>
+        <h2>How UniExit Works</h2>
+        <p>
+            A structured process that guides eligible students
+            from application to final Registrar review.
+        </p>
+    </div>
+
+    <div class="process-steps">
+
+        <article class="process-step">
+            <span>01</span>
+            <h3>Eligibility</h3>
+            <p>
+                The university identifies and uploads students
+                qualified to apply for graduation clearance.
+            </p>
+        </article>
+
+        <article class="process-step">
+            <span>02</span>
+            <h3>Application</h3>
+            <p>
+                Eligible students submit their clearance applications
+                during the official application window.
+            </p>
+        </article>
+
+        <article class="process-step">
+            <span>03</span>
+            <h3>Office Clearance</h3>
+            <p>
+                Five compulsory offices review and process the
+                student's clearance requirements.
+            </p>
+        </article>
+
+        <article class="process-step">
+            <span>04</span>
+            <h3>Registrar Review</h3>
+            <p>
+                After all five offices approve, the application
+                proceeds to the Registrar for final review and
+                graduation document processing.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- Portal Access -->
+<section class="home-portals" id="portals">
+
+    <div class="section-heading">
+        <span>ACCESS UNIEXIT</span>
+        <h2>Designed for Every User</h2>
+        <p>
+            A central platform with dedicated dashboards
+            for different university responsibilities.
+        </p>
+    </div>
+
+    <div class="portal-cards">
+
+        <article class="portal-card">
+            <h3>Students</h3>
+            <p>
+                Apply for clearance, monitor progress and
+                access graduation documents when released.
+            </p>
+            <a href="{% url 'login' %}">Student Login →</a>
+        </article>
+
+        <article class="portal-card">
+            <h3>University Staff</h3>
+            <p>
+                Review assigned clearance tasks, assess evidence
+                and communicate decisions.
+            </p>
+            <a href="{% url 'login' %}">Staff Login →</a>
+        </article>
+
+        <article class="portal-card">
+            <h3>Registrar</h3>
+            <p>
+                Manage qualified graduand records and conduct
+                final graduation clearance reviews.
+            </p>
+            <a href="{% url 'login' %}">Registrar Login →</a>
+        </article>
+
+        <article class="portal-card">
+            <h3>Administrators</h3>
+            <p>
+                Manage system users and oversee the
+                platform's administration.
+            </p>
+            <a href="{% url 'login' %}">Administrator Login →</a>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- Call to Action -->
+<section class="home-cta">
+    <h2>Your Graduation Journey Starts Here.</h2>
+    <p>
+        Access UniExit and take the next step towards
+        completing your graduation clearance.
+    </p>
+    <a href="{% url 'login' %}">Access Your Portal</a>
+</section>
+
+{% endblock %}

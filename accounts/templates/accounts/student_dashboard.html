@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- PAGE HEADER -->
+    <div class="dashboard-header">
+        <div>
+            <p class="page-eyebrow">STUDENT PORTAL</p>
+            <h1>Student Dashboard</h1>
+            <p class="welcome-text">
+                Welcome back, {{ request.user.username }}.
+                Here is an overview of your graduation journey.
+            </p>
+        </div>
+    </div>
+
+    <!-- STUDENT PROFILE -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">PERSONAL INFORMATION</p>
+                <h2>Student Profile</h2>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-avatar">
+                {{ student.first_name|first }}{{ student.last_name|first }}
+            </div>
+
+            <div class="profile-details">
+                <h3>{{ student.first_name }} {{ student.last_name }}</h3>
+                <p>{{ student.registration_number }}</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <span>First Name</span>
+                <strong>{{ student.first_name }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span>Last Name</span>
+                <strong>{{ student.last_name }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span>Registration Number</span>
+                <strong>{{ student.registration_number }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span>Programme</span>
+                <strong>{{ student.programme.programme_name }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span>Admission Year</span>
+                <strong>{{ student.admission_year }}</strong>
+            </div>
+
+            <div class="info-card">
+                <span>Study Status</span>
+                <strong>{{ student.study_status }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- GRADUATION ELIGIBILITY -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">GRADUATION INFORMATION</p>
+                <h2>My Graduation Eligibility</h2>
+            </div>
+        </div>
+
+        {% for eligibility in eligibilities %}
+
+            <div class="eligibility-card">
+
+                <div class="eligibility-top">
+                    <div>
+                        <h3>{{ eligibility.cycle.cycle_name }}</h3>
+                        <p>Graduation Year: {{ eligibility.cycle.graduation_year }}</p>
+                    </div>
+
+                    <span class="status-badge">
+                        {{ eligibility.eligibility_status }}
+                    </span>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <span>Application Opens</span>
+                        <strong>{{ eligibility.cycle.application_open_date }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Application Closes</span>
+                        <strong>{{ eligibility.cycle.application_close_date }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Graduation Date</span>
+                        <strong>{{ eligibility.cycle.graduation_date }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h3>No Graduation Eligibility</h3>
+                <p>You are not currently approved for any graduation cycle.</p>
+            </div>
+
+        {% endfor %}
+    </section>
+
+    <!-- CLEARANCE APPLICATION -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">NEXT STEP</p>
+                <h2>Graduation Clearance Application</h2>
+            </div>
+        </div>
+
+        <div class="application-card">
+
+            {% if available_eligibilities %}
+
+                <div>
+                    <h3>You are eligible to apply!</h3>
+                    <p>
+                        You have an approved graduation cycle that is
+                        currently accepting clearance applications.
+                    </p>
+                </div>
+
+                <a href="{% url 'clearance_apply' %}" class="btn-primary dashboard-button">
+                    Apply for Graduation Clearance
+                </a>
+
+            {% else %}
+
+                <div>
+                    <h3>No New Application Available</h3>
+                    <p>
+                        You currently have no graduation cycles available
+                        for a new clearance application.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- CLEARANCE APPLICATION HISTORY -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">APPLICATION RECORDS</p>
+                <h2>My Clearance Applications</h2>
+            </div>
+        </div>
+
+        {% for clearance in clearance_requests %}
+
+            <div class="application-record">
+                <div class="record-heading">
+                    <h3>{{ clearance.cycle.cycle_name }}</h3>
+                    <span class="status-badge">
+                        {{ clearance.request_status }}
+                    </span>
+                </div>
+
+                <div class="record-details">
+                    <p>
+                        <span>Submitted At</span>
+                        <strong>{{ clearance.submitted_at }}</strong>
+                    </p>
+
+                    <p>
+                        <span>Completed At</span>
+                        <strong>
+                            {{ clearance.completed_at|default:"Not yet completed" }}
+                        </strong>
+                    </p>
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <p>You have not submitted any clearance applications yet.</p>
+            </div>
+
+        {% endfor %}
+    </section>
+
+    <!-- CLEARANCE PROGRESS -->
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">TRACK YOUR PROGRESS</p>
+                <h2>My Clearance Progress</h2>
+                <p class="section-description">
+                    Follow the progress of your clearance through the responsible university offices.
+                </p>
+            </div>
+        </div>
+
+        {% for task in clearance_tasks %}
+
+            <div class="task-card">
+
+                <div class="task-heading">
+                    <div>
+                        <p class="task-label">CLEARANCE OFFICE</p>
+                        <h3>{{ task.office.office_name }}</h3>
+                    </div>
+
+                    <span class="status-badge">
+                        {{ task.task_status }}
+                    </span>
+                </div>
+
+                <div class="task-details">
+
+                    <div>
+                        <span>Assigned Officer</span>
+                        <strong>
+                            {{ task.assignment.staff.first_name }}
+                            {{ task.assignment.staff.last_name }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Assigned At</span>
+                        <strong>{{ task.assigned_at }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Completed At</span>
+                        <strong>
+                            {{ task.completed_at|default:"Not yet completed" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- RETURNED TASK -->
+                {% if task.task_status == 'Returned' %}
+
+                    <div class="notice-box warning-notice">
+                        <h4>Action Required</h4>
+                        <p>
+                            This clearance task has been returned.
+                            Please review the officer's remarks and submit your response.
+                        </p>
+
+                        <a href="{% url 'student_task_response' task.task_id %}" class="btn-secondary">
+                            Respond to Clearance Issue
+                        </a>
+                    </div>
+
+                <!-- REJECTED EVIDENCE -->
+                {% elif task.task_status == 'Evidence Rejected' %}
+
+                    <div class="notice-box danger-notice">
+                        <h4>Alternative Resolution Required</h4>
+
+                        <p>
+                            Your submitted evidence was not accepted by the
+                            {{ task.office.office_name }} office.
+                        </p>
+
+                        <p>
+                            The officer has provided the following options
+                            to help you resolve this clearance issue.
+                        </p>
+                    </div>
+
+                    <div class="resolution-list">
+
+                        {% for option in task.resolution_options.all %}
+
+                            <div class="resolution-card">
+
+                                <h5>{{ option.option_title }}</h5>
+
+                                <p>
+                                    <strong>Description:</strong>
+                                    {{ option.option_description }}
+                                </p>
+
+                                <p>
+                                    <strong>Instructions:</strong>
+                                    {{ option.student_instructions }}
+                                </p>
+
+                                <p>
+                                    <strong>Resolution Method:</strong>
+                                    {{ option.get_resolution_method_display }}
+                                </p>
+
+                                {% if option.resolution_method == 'Physical' %}
+
+                                    <div class="resolution-note">
+                                        Visit the responsible office and complete
+                                        the required action. The officer will verify
+                                        completion and approve your clearance task.
+                                    </div>
+
+                                {% elif option.resolution_method == 'Online' %}
+
+                                    <div class="resolution-note">
+                                        Follow the online instructions provided
+                                        above to resolve the issue.
+                                    </div>
+
+                                {% elif option.resolution_method == 'Payment' %}
+
+                                    <div class="resolution-note">
+                                        Payment processing will be made available
+                                        through this option in a future update.
+                                    </div>
+
+                                    <button type="button" class="btn-disabled" disabled>
+                                        Payment Coming Soon
+                                    </button>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="empty-state">
+                                <p>
+                                    No alternative resolution options have been
+                                    provided yet. Please contact the responsible office.
+                                </p>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <a href="{% url 'student_task_response' task.task_id %}" class="btn-secondary">
+                        View Resolution Details
+                    </a>
+
+                {% endif %}
+
+                <!-- OFFICER ACTION HISTORY -->
+                <div class="history-section">
+                    <h4>Officer Remarks and Action History</h4>
+
+                    {% for action in task.actions.all %}
+
+                        <div class="history-item">
+
+                            <p>
+                                <span>Decision</span>
+                                <strong>{{ action.action_type }}</strong>
+                            </p>
+
+                            <p>
+                                <span>Officer</span>
+                                <strong>{{ action.officer.username }}</strong>
+                            </p>
+
+                            <p>
+                                <span>Remarks</span>
+                                <strong>
+                                    {{ action.remarks|default:"No remarks provided." }}
+                                </strong>
+                            </p>
+
+                            <p>
+                                <span>Action Date</span>
+                                <strong>{{ action.action_date }}</strong>
+                            </p>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="muted-text">
+                            No action history has been recorded by this office yet.
+                        </p>
+
+                    {% endfor %}
+                </div>
+
+                <!-- STUDENT RESPONSES -->
+                <div class="history-section">
+                    <h4>My Submitted Responses</h4>
+
+                    {% for response in task.student_responses.all %}
+
+                        <div class="history-item">
+
+                            <p>
+                                <span>Response</span>
+                                <strong>{{ response.response_text }}</strong>
+                            </p>
+
+                            <p>
+                                <span>Submitted At</span>
+                                <strong>{{ response.submitted_at }}</strong>
+                            </p>
+
+                            <p>
+                                <span>Response Status</span>
+                                <strong>{{ response.response_status }}</strong>
+                            </p>
+
+                            {% if response.supporting_document %}
+
+                                <a href="{{ response.supporting_document.url }}" target="_blank" class="document-link">
+                                    View Uploaded Document
+                                </a>
+
+                            {% else %}
+
+                                <p class="muted-text">
+                                    No supporting document attached.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="muted-text">
+                            You have not submitted a response to this office yet.
+                        </p>
+
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h3>No Clearance Tasks Yet</h3>
+                <p>No clearance tasks are currently available.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}

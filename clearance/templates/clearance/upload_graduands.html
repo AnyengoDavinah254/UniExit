@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+
+{% block title %}Upload Graduands | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="graduand-upload-page">
+
+    <!-- Page Header -->
+    <section class="graduand-upload-header">
+        <div>
+            <p class="graduand-upload-eyebrow">
+                GRADREADY / REGISTRAR WORKSPACE
+            </p>
+
+            <h1>Qualified Graduands Management</h1>
+
+            <p>
+                Upload the official list of students qualified for graduation.
+                Manage graduand records for the relevant graduation cycle.
+            </p>
+        </div>
+
+        <div class="graduand-upload-header-icon">
+            <span>GU</span>
+        </div>
+    </section>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="graduand-upload-messages">
+            {% for message in messages %}
+                <div class="graduand-message {{ message.tags }}">
+                    <span class="graduand-message-icon">●</span>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Upload Section -->
+    <section class="graduand-upload-card">
+
+        <div class="graduand-upload-card-heading">
+            <div>
+                <span class="graduand-upload-number">01</span>
+                <h2>Upload Official Graduand List</h2>
+            </div>
+        </div>
+
+        <p class="graduand-upload-description">
+            Select the graduation cycle and upload the CSV file received
+            from the school.
+        </p>
+
+        <div class="graduand-upload-instructions">
+            <div class="graduand-instructions-icon">i</div>
+
+            <div>
+                <strong>Before uploading</strong>
+                <p>
+                    Ensure that the CSV file contains the official
+                    graduand records and that you have selected the
+                    correct graduation cycle.
+                </p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            class="graduand-upload-form"
+        >
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="graduand-upload-actions">
+                <button type="submit" class="graduand-upload-button">
+                    <span>↑</span>
+                    Upload Graduand List
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Back Navigation -->
+    <div class="graduand-upload-back">
+        <a href="{% url 'registrar_dashboard' %}">
+            <span>←</span>
+            Back to Registrar Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

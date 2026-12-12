@@ -1,0 +1,9 @@
+# Environment variables and secrets
+@"
+.env
+venv/
+.venv/
+media/
+_pycache_/
+*.pyc
+"@ | Set-Content .gitignore

@@ -1,0 +1,365 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Staff Dashboard | UniExit{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout staff-dashboard-layout">
+
+
+    <!-- MOBILE MENU BUTTON -->
+    <button
+        type="button"
+        class="sidebar-menu-toggle"
+        id="sidebarMenuToggle"
+        aria-label="Open navigation menu"
+        aria-controls="staffSidebar"
+        aria-expanded="false"
+    >
+        &#9776;
+    </button>
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar" id="staffSidebar">
+
+        <div class="sidebar-brand">
+            <h2>UniExit</h2>
+            <span>Staff Portal</span>
+        </div>
+
+        <nav class="sidebar-navigation">
+
+            <a href="#staffHome" class="active">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="#staffProfile">
+                <span><i class="bxs bx-user"></i></span> My Profile
+            </a>
+
+            <a href="#staffResponsibilities">
+                <span>▤</span> My Responsibilities
+            </a>
+
+            {% if is_registrar %}
+                <a href="{% url 'registrar_dashboard' %}">
+                    <span>▣</span> Registrar Review
+                </a>
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>UniExit</p>
+            <span>Rongo University</span>
+        </div>
+
+    </aside>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="dashboard staff-dashboard" id="staffHome">
+
+            <!-- PAGE HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <p class="page-eyebrow">STAFF PORTAL</p>
+
+                    <h1>Staff Dashboard</h1>
+
+                    <p class="welcome-text">
+                        Welcome, {{ staff.first_name }} {{ staff.last_name }}!
+                        Manage your assigned graduation clearance responsibilities.
+                    </p>
+                </div>
+
+            </header>
+
+            <!-- STAFF PROFILE -->
+            <section class="dashboard-section" id="staffProfile">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="section-eyebrow">PERSONAL INFORMATION</p>
+                        <h2>Staff Profile</h2>
+                    </div>
+                </div>
+
+                <div class="staff-profile-card">
+
+                    <div class="staff-avatar">
+                        {{ staff.first_name|first }}{{ staff.last_name|first }}
+                    </div>
+
+                    <div class="staff-profile-details">
+                        <h3>{{ staff.first_name }} {{ staff.last_name }}</h3>
+                        <p>{{ staff.staff_number }}</p>
+                        <span class="staff-role-label">University Staff</span>
+                    </div>
+
+                </div>
+
+                <div class="info-grid">
+
+                    <div class="info-card">
+                        <span>First Name</span>
+                        <strong>{{ staff.first_name }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Last Name</span>
+                        <strong>{{ staff.last_name }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Staff Number</span>
+                        <strong>{{ staff.staff_number }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Phone Number</span>
+                        <strong>{{ staff.phone_number }}</strong>
+                    </div>
+
+                    <div class="info-card">
+                        <span>Employment Status</span>
+                        <strong>{{ staff.employment_status }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- REGISTRAR RESPONSIBILITIES -->
+            {% if is_registrar %}
+
+                <section class="dashboard-section" id="registrarResponsibilities">
+
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-eyebrow">REGISTRAR OFFICE</p>
+                            <h2>Registrar Responsibilities</h2>
+                        </div>
+                    </div>
+
+                    <div class="registrar-card">
+
+                        <div>
+                            <h3>Registrar Review Queue</h3>
+
+                            <p>
+                                Access graduation clearance requests that
+                                have completed the compulsory office reviews.
+                            </p>
+                        </div>
+
+                        <a href="{% url 'registrar_dashboard' %}"
+                           class="staff-action-button">
+                            Open Registrar Review
+                        </a>
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+            <!-- CLEARANCE RESPONSIBILITIES -->
+            <section class="dashboard-section" id="staffResponsibilities">
+
+                <div class="section-heading">
+
+                    <div>
+                        <p class="section-eyebrow">YOUR ASSIGNED WORK</p>
+                        <h2>My Clearance Responsibilities</h2>
+
+                        <p class="section-description">
+                            Review assigned student clearance tasks and
+                            take the necessary action.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="staff-task-list">
+
+                    {% for task in clearance_tasks %}
+
+                        <article class="staff-task-card {% if task.task_status == 'Approved' %}approved-task-card{% endif %}">
+
+                            <!-- TASK HEADING -->
+                            <div class="staff-task-heading">
+
+                                <div>
+                                    <p class="task-label">CLEARANCE OFFICE</p>
+                                    <h3>{{ task.office.office_name }}</h3>
+                                </div>
+
+                                <span class="status-badge">
+                                    {{ task.task_status }}
+                                </span>
+
+                            </div>
+
+                            <!-- STUDENT INFORMATION -->
+                            <div class="staff-student-details">
+
+                                <div>
+                                    <span>Student Name</span>
+                                    <strong>
+                                        {{ task.request.student.first_name }}
+                                        {{ task.request.student.last_name }}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Registration Number</span>
+                                    <strong>
+                                        {{ task.request.student.registration_number }}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Graduation Cycle</span>
+                                    <strong>
+                                        {{ task.request.cycle.cycle_name }}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Date Assigned</span>
+                                    <strong>{{ task.assigned_at }}</strong>
+                                </div>
+
+                            </div>
+
+                            <!-- TASK ACTIONS -->
+                            <div class="staff-task-actions">
+
+                                {% if task.task_status == 'Pending' %}
+
+                                    <div class="task-action-message">
+                                        <strong>Review Required</strong>
+                                        <p>
+                                            This task is awaiting your review.
+                                        </p>
+                                    </div>
+
+                                    <a href="{% url 'staff_task_action' task.task_id %}"
+                                       class="staff-action-button">
+                                        Review Task
+                                    </a>
+
+                                {% elif task.task_status == 'Evidence Rejected' %}
+
+                                    <div class="task-action-message rejected-message">
+                                        <strong>Student Resolution Pending</strong>
+                                        <p>
+                                            The student needs to resolve the
+                                            issue before final approval.
+                                        </p>
+                                    </div>
+
+                                    <a href="{% url 'staff_task_action' task.task_id %}"
+                                       class="staff-action-button">
+                                        Review Resolution
+                                    </a>
+
+                                {% elif task.task_status == 'Approved' %}
+
+                                    <div class="task-action-message completed-message">
+                                        <strong>Clearance Task Approved</strong>
+                                        <p>
+                                            You have successfully approved this student's
+                                            clearance task for your assigned office.
+                                        </p>
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="task-action-message completed-message">
+                                        <strong>Current Status</strong>
+                                        <p>
+                                            {{ task.task_status }}
+                                        </p>
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="empty-state">
+                            <h3>No Assigned Clearance Tasks</h3>
+
+                            <p>
+                                You currently have no assigned clearance
+                                responsibilities.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- SIDEBAR INTERACTION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const menuButton = document.getElementById("sidebarMenuToggle");
+    const sidebar = document.getElementById("staffSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const links = sidebar.querySelectorAll("a");
+
+    function openSidebar() {
+        sidebar.classList.add("open");
+        overlay.classList.add("show");
+        menuButton.setAttribute("aria-expanded", "true");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+        menuButton.setAttribute("aria-expanded", "false");
+    }
+
+    menuButton.addEventListener("click", function () {
+        if (sidebar.classList.contains("open")) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    overlay.addEventListener("click", closeSidebar);
+
+    links.forEach(function (link) {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

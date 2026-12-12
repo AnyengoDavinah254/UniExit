@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Clearance | GradReady</title>
+</head>
+
+<body>
+
+    <h1>GradReady</h1>
+    <h2>Graduation Clearance Application</h2>
+
+    <p>
+        Welcome, {{ student.first_name }} {{ student.last_name }}.
+    </p>
+
+    <p>
+        Registration Number: {{ student.registration_number }}
+    </p>
+
+    <hr>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <h3>Select Graduation Cycle</h3>
+
+    {% if eligibilities %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="cycle_id">Graduation Cycle:</label>
+
+            <select name="cycle_id" id="cycle_id" required>
+
+                <option value="">-- Select Graduation Cycle --</option>
+
+                {% for eligibility in eligibilities %}
+
+                    <option value="{{ eligibility.cycle.cycle_id }}">
+                        {{ eligibility.cycle.cycle_name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <br><br>
+
+            <button type="submit">
+                Submit Clearance Application
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <p>
+            You currently have no approved graduation eligibility
+            records available.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'dashboard' %}">Return to Dashboard</a>
+
+</body>
+</html>

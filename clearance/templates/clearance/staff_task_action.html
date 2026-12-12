@@ -1,0 +1,281 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="task-review-page">
+
+    <!-- PAGE HEADER -->
+    <section class="task-review-header">
+        <div>
+            <p class="task-review-eyebrow">STAFF WORKSPACE</p>
+            <h1>Review Clearance Task</h1>
+            <p>Review the student's clearance information and record your decision.</p>
+        </div>
+
+
+    </section>
+
+
+    <!-- STUDENT INFORMATION -->
+    <section class="task-review-section">
+
+        <div class="task-review-section-heading">
+            <div>
+                <span class="task-review-section-number">01</span>
+                <h2>Student Information</h2>
+            </div>
+        </div>
+
+        <div class="task-review-information-grid">
+
+            <div class="task-review-information-card">
+                <span class="task-review-label">Student Name</span>
+                <strong>
+                    {{ task.request.student.first_name }}
+                    {{ task.request.student.last_name }}
+                </strong>
+            </div>
+
+            <div class="task-review-information-card">
+                <span class="task-review-label">Registration Number</span>
+                <strong>{{ task.request.student.registration_number }}</strong>
+            </div>
+
+            <div class="task-review-information-card">
+                <span class="task-review-label">Graduation Cycle</span>
+                <strong>{{ task.request.cycle.cycle_name }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CLEARANCE INFORMATION -->
+    <section class="task-review-section">
+
+        <div class="task-review-section-heading">
+            <div>
+                <span class="task-review-section-number">02</span>
+                <h2>Clearance Information</h2>
+            </div>
+        </div>
+
+        <div class="task-review-information-grid">
+
+            <div class="task-review-information-card">
+                <span class="task-review-label">Responsible Office</span>
+                <strong>{{ task.office.office_name }}</strong>
+            </div>
+
+            <div class="task-review-information-card">
+                <span class="task-review-label">Current Task Status</span>
+                <strong class="task-review-status">
+                    {{ task.task_status }}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PREVIOUS DECISIONS -->
+    <section class="task-review-section">
+
+        <div class="task-review-section-heading">
+            <div>
+                <span class="task-review-section-number">03</span>
+                <h2>Previous Officer Decisions</h2>
+            </div>
+        </div>
+
+        {% for action in task.actions.all %}
+
+            <div class="task-review-history-card">
+
+                <div class="task-review-history-heading">
+                    <span class="task-review-label">Decision</span>
+                    <strong>{{ action.action_type }}</strong>
+                </div>
+
+                <div class="task-review-history-detail">
+                    <span class="task-review-label">Remarks</span>
+                    <p>{{ action.remarks|default:"No remarks provided." }}</p>
+                </div>
+
+                <div class="task-review-history-detail">
+                    <span class="task-review-label">Date Recorded</span>
+                    <p>{{ action.action_date }}</p>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="task-review-empty">
+                No previous decisions have been recorded for this task.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- STUDENT RESPONSES -->
+    <section class="task-review-section">
+
+        <div class="task-review-section-heading">
+            <div>
+                <span class="task-review-section-number">04</span>
+                <h2>Student Responses and Supporting Evidence</h2>
+            </div>
+        </div>
+
+        {% for response in task.student_responses.all %}
+
+            <div class="task-review-response-card">
+
+                <div class="task-review-response-heading">
+                    <h3>Student Submission</h3>
+                    <span class="task-review-response-status">
+                        {{ response.response_status }}
+                    </span>
+                </div>
+
+                <div class="task-review-history-detail">
+                    <span class="task-review-label">Student Explanation</span>
+                    <div class="task-review-response-text">
+                        {{ response.response_text|linebreaks }}
+                    </div>
+                </div>
+
+                <div class="task-review-history-detail">
+                    <span class="task-review-label">Date Submitted</span>
+                    <p>{{ response.submitted_at }}</p>
+                </div>
+
+                <div class="task-review-history-detail">
+                    <span class="task-review-label">Supporting Document</span>
+
+                    {% if response.supporting_document %}
+
+                        <a
+                            class="task-review-document-link"
+                            href="{{ response.supporting_document.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            View / Download Supporting Document
+                        </a>
+
+                    {% else %}
+
+                        <p>No supporting document was attached.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="task-review-empty">
+                The student has not submitted any responses yet.
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- OFFICER DECISION -->
+    <section class="task-review-section task-review-decision-section">
+
+        <div class="task-review-section-heading">
+            <div>
+                <span class="task-review-section-number">05</span>
+                <h2>Your Decision</h2>
+            </div>
+        </div>
+
+        <p class="task-review-instruction">
+            Review the information above before recording your decision.
+            Ensure that your decision and remarks accurately reflect the
+            student's clearance situation.
+        </p>
+
+        <form method="POST" class="task-review-form">
+
+            {% csrf_token %}
+
+            <div class="task-review-form-fields">
+                {{ form.as_p }}
+            </div>
+
+            <div id="resolution-options" class="task-review-resolution-options" hidden>
+
+                <h3>Alternative Resolution Options</h3>
+
+                <p>
+                    Select the existing resolution options that are relevant
+                    to this student's clearance issue.
+                </p>
+
+                <p class="task-review-resolution-note">
+                    Only the options selected here will be displayed to this student.
+                </p>
+
+                <div class="task-review-form-fields">
+                    {{ resolution_selection_form.as_p }}
+                </div>
+
+            </div>
+
+            <div class="task-review-submit-area">
+                <button type="submit" class="task-review-submit-button">
+                    Submit Decision
+                </button>
+
+                <a href="{% url 'dashboard' %}" class="task-review-back-link">
+                    Back to Dashboard
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+
+<script>
+    const actionRadios = document.querySelectorAll(
+        'input[name="action_type"]'
+    );
+
+    const resolutionOptions = document.getElementById(
+        'resolution-options'
+    );
+
+    function toggleResolutionOptions() {
+        const selectedAction = document.querySelector(
+            'input[name="action_type"]:checked'
+        );
+
+        resolutionOptions.hidden = !(
+            selectedAction &&
+            selectedAction.value === 'Evidence Rejected'
+        );
+    }
+
+    actionRadios.forEach(function(radio) {
+        radio.addEventListener('change', toggleResolutionOptions);
+    });
+
+    toggleResolutionOptions();
+</script>
+
+{% endblock %}

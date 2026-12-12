@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Resolution Option | GradReady{% endblock %}
+
+{% block content %}
+
+<div class="resolution-edit-page">
+
+    <!-- Page Header -->
+    <section class="resolution-edit-header">
+        <div>
+            <p class="resolution-edit-eyebrow">
+                GRADREADY / CLEARANCE MANAGEMENT
+            </p>
+
+            <h1>Edit Resolution Option</h1>
+
+            <p>
+                Update the details and instructions for this clearance
+                resolution option.
+            </p>
+        </div>
+
+        <div class="resolution-edit-header-icon">
+            <span>✎</span>
+        </div>
+    </section>
+
+    <!-- Selected Office -->
+    <section class="resolution-edit-office">
+        <div>
+            <span>CLEARANCE OFFICE</span>
+            <h2>{{ option.office.office_name }}</h2>
+        </div>
+
+        <span class="resolution-edit-office-icon">✓</span>
+    </section>
+
+    <!-- Edit Form -->
+    <section class="resolution-edit-card">
+
+        <div class="resolution-edit-card-heading">
+            <div>
+                <span class="resolution-edit-number">01</span>
+                <h2>Resolution Option Details</h2>
+            </div>
+        </div>
+
+        <p class="resolution-edit-description">
+            Make the necessary changes below. Ensure the instructions
+            clearly explain what the student needs to do to resolve
+            the clearance issue.
+        </p>
+
+        <form method="POST" class="resolution-edit-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="resolution-edit-actions">
+                <button type="submit" class="resolution-update-button">
+                    <span>✓</span>
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Back Navigation -->
+    <div class="resolution-edit-back">
+        <a href="{% url 'manage_resolution_options' %}?office={{ option.office.office_id }}">
+            <span>←</span>
+            Back to Resolution Options
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
+

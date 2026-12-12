@@ -1,0 +1,466 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registrar Dashboard | GradReady{% endblock %}
+
+{% block content %}
+<div class="registrar-dashboard">
+
+    <section class="registrar-welcome">
+        <div>
+            <p class="registrar-eyebrow">GRADREADY WORKSPACE</p>
+            <h1>Registrar Dashboard</h1>
+            <p class="registrar-intro">
+                Welcome to the GradReady Registrar workspace.
+                Manage graduation eligibility, review completed
+                clearance applications and oversee payment verification.
+            </p>
+        </div>
+
+        <a class="registrar-primary-link" href="{% url 'upload_graduands' %}">
+            Manage Qualified Graduands
+            <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+    {% if messages %}
+        <div class="registrar-messages" aria-live="polite">
+            {% for message in messages %}
+                <div class="registrar-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- STUDENTS AWAITING REGISTRAR REVIEW -->
+    <section class="registrar-section" id="pending-reviews">
+
+        <div class="registrar-section-heading">
+            <div>
+                <p class="registrar-eyebrow">ACTION REQUIRED</p>
+                <h2>Students Awaiting Registrar Review</h2>
+                <p>Applications that have completed the compulsory clearance office stage.</p>
+            </div>
+
+            <span class="registrar-count">
+                {{ pending_reviews.count }} awaiting review
+            </span>
+        </div>
+
+        {% if pending_reviews %}
+
+            <div class="registrar-table-wrap">
+                <table class="registrar-table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Student</th>
+                            <th>Graduation Cycle</th>
+                            <th>Application Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for clearance_request in pending_reviews %}
+                            <tr>
+                                <td class="registrar-id">
+                                    #{{ clearance_request.request_id }}
+                                </td>
+
+                                <td>{{ clearance_request.student }}</td>
+                                <td>{{ clearance_request.cycle }}</td>
+
+                                <td>
+                                    {{ clearance_request.submitted_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    <span class="registrar-status status-pending">
+                                        {{ clearance_request.request_status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a class="registrar-table-link"
+                                       href="{% url 'registrar_review_detail' clearance_request.request_id %}">
+                                        Open review →
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="registrar-empty">
+                <span class="registrar-empty-icon">✓</span>
+                <strong>No students awaiting review</strong>
+                <p>
+                    There are currently no clearance applications
+                    waiting for Registrar review.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- RETURNED AND APPROVED APPLICATIONS -->
+    <div class="registrar-two-column">
+
+        <section class="registrar-section registrar-compact-section">
+
+            <div class="registrar-section-heading">
+                <div>
+                    <p class="registrar-eyebrow">FOLLOW-UP</p>
+                    <h2>Applications Returned for Correction</h2>
+                </div>
+
+                <span class="registrar-count">
+                    {{ returned_applications.count }}
+                </span>
+            </div>
+
+            {% if returned_applications %}
+
+                <div class="registrar-record-list">
+
+                    {% for clearance_request in returned_applications %}
+
+                        <div class="registrar-record">
+                            <div>
+                                <strong>{{ clearance_request.student }}</strong>
+                                <p>{{ clearance_request.cycle }}</p>
+                            </div>
+
+                            <span class="registrar-status status-returned">
+                                {{ clearance_request.request_status }}
+                            </span>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="registrar-empty registrar-empty-small">
+                    <strong>No returned applications</strong>
+                    <p>No applications have been returned for correction.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="registrar-section registrar-compact-section">
+
+            <div class="registrar-section-heading">
+                <div>
+                    <p class="registrar-eyebrow">COMPLETED</p>
+                    <h2>Registrar Approved Applications</h2>
+                </div>
+
+                <span class="registrar-count">
+                    {{ approved_applications.count }}
+                </span>
+            </div>
+
+            {% if approved_applications %}
+
+                <div class="registrar-record-list">
+
+                    {% for clearance_request in approved_applications %}
+
+                        <div class="registrar-record">
+                            <div>
+                                <strong>{{ clearance_request.student }}</strong>
+                                <p>{{ clearance_request.cycle }}</p>
+                            </div>
+
+                            <span class="registrar-status status-approved">
+                                {{ clearance_request.request_status }}
+                            </span>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="registrar-empty registrar-empty-small">
+                    <strong>No approved applications yet</strong>
+                    <p>Registrar-approved applications will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <!-- GRADUATION PAYMENT VERIFICATION -->
+    <section class="registrar-section" id="payment-verification">
+
+        <div class="registrar-section-heading">
+            <div>
+                <p class="registrar-eyebrow">FINANCIAL ADMINISTRATION</p>
+                <h2>Graduation Payment Verification</h2>
+                <p>
+                    Review submitted payment records and their
+                    verification status.
+                </p>
+            </div>
+        </div>
+
+        <!-- PENDING PAYMENTS -->
+        <div class="registrar-payment-subsection">
+
+            <div class="registrar-subheading">
+                <h3>1. Payments Awaiting Verification</h3>
+
+                <span class="registrar-count">
+                    {{ pending_payments.count }} pending
+                </span>
+            </div>
+
+            {% if pending_payments %}
+
+                <div class="registrar-table-wrap">
+                    <table class="registrar-table registrar-payment-table">
+
+                        <thead>
+                            <tr>
+                                <th>Registration Number</th>
+                                <th>Student Name</th>
+                                <th>Graduation Cycle</th>
+                                <th>Transaction Code</th>
+                                <th>Amount Received</th>
+                                <th>Phone Number</th>
+                                <th>Date Received</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in pending_payments %}
+
+                                <tr>
+                                    <td class="registrar-id">
+                                        {{ payment.clearance_request.student.registration_number }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.clearance_request.student.first_name }}
+                                        {{ payment.clearance_request.student.last_name }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.clearance_request.cycle.cycle_name }}
+                                    </td>
+
+                                    <td>{{ payment.transaction_code }}</td>
+
+                                    <td class="registrar-amount">
+                                        {{ payment.amount_received }}
+                                    </td>
+
+                                    <td>{{ payment.payer_phone }}</td>
+                                    <td>{{ payment.received_at }}</td>
+
+                                    <td class="registrar-actions-cell">
+
+                                        <form class="registrar-inline-form"
+                                              method="POST"
+                                              action="{% url 'registrar_verify_payment' payment.payment_id %}">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden"
+                                                   name="action"
+                                                   value="confirm">
+
+                                            <button class="registrar-button registrar-confirm-button"
+                                                    type="submit">
+                                                Confirm Payment
+                                            </button>
+
+                                        </form>
+
+                                        <form class="registrar-flag-form"
+                                              method="POST"
+                                              action="{% url 'registrar_verify_payment' payment.payment_id %}">
+
+                                            {% csrf_token %}
+
+                                            <input type="hidden"
+                                                   name="action"
+                                                   value="flag">
+
+                                            <label for="remarks-{{ payment.payment_id }}">
+                                                Reason for flagging
+                                            </label>
+
+                                            <textarea id="remarks-{{ payment.payment_id }}"
+                                                      name="remarks"
+                                                      rows="2"
+                                                      required
+                                                      placeholder="Explain why this payment needs attention"></textarea>
+
+                                            <button class="registrar-button registrar-flag-button"
+                                                    type="submit">
+                                                Flag Payment
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="registrar-empty registrar-empty-small">
+                    <strong>No payments awaiting verification</strong>
+                    <p>Newly submitted payment records will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- CONFIRMED PAYMENTS -->
+        <div class="registrar-payment-subsection">
+
+            <div class="registrar-subheading">
+                <h3>2. Confirmed Payments</h3>
+
+                <span class="registrar-count">
+                    {{ confirmed_payments.count }} confirmed
+                </span>
+            </div>
+
+            {% if confirmed_payments %}
+
+                <div class="registrar-table-wrap">
+                    <table class="registrar-table">
+
+                        <thead>
+                            <tr>
+                                <th>Registration Number</th>
+                                <th>Transaction Code</th>
+                                <th>Amount Received</th>
+                                <th>Verification Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in confirmed_payments %}
+
+                                <tr>
+                                    <td class="registrar-id">
+                                        {{ payment.clearance_request.student.registration_number }}
+                                    </td>
+
+                                    <td>{{ payment.transaction_code }}</td>
+
+                                    <td class="registrar-amount">
+                                        {{ payment.amount_received }}
+                                    </td>
+
+                                    <td>{{ payment.verified_at }}</td>
+                                </tr>
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="registrar-empty registrar-empty-small">
+                    <strong>No confirmed payments yet</strong>
+                    <p>Confirmed payment records will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- FLAGGED PAYMENTS -->
+        <div class="registrar-payment-subsection">
+
+            <div class="registrar-subheading">
+                <h3>3. Flagged Payments</h3>
+
+                <span class="registrar-count">
+                    {{ flagged_payments.count }} flagged
+                </span>
+            </div>
+
+            {% if flagged_payments %}
+
+                <div class="registrar-table-wrap">
+                    <table class="registrar-table">
+
+                        <thead>
+                            <tr>
+                                <th>Registration Number</th>
+                                <th>Transaction Code</th>
+                                <th>Amount Received</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for payment in flagged_payments %}
+
+                                <tr>
+                                    <td class="registrar-id">
+                                        {{ payment.clearance_request.student.registration_number }}
+                                    </td>
+
+                                    <td>{{ payment.transaction_code }}</td>
+
+                                    <td class="registrar-amount">
+                                        {{ payment.amount_received }}
+                                    </td>
+
+                                    <td>
+                                        {{ payment.remarks|default:"No remarks" }}
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="registrar-empty registrar-empty-small">
+                    <strong>No flagged payments</strong>
+                    <p>Payments requiring attention will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}
