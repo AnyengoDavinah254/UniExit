@@ -37,9 +37,7 @@ DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = os.getenv(
         'ALLOWED_HOSTS',
-        'localhost, 127.0.0.1'
-        '41.72.211.76',
-
+        'localhost, 127.0.0.1,41.72.211.76,UniExit-4.onrender.com'
      ).split(',')
     
 
